@@ -24,6 +24,11 @@ export function BookingCard({ booking }: { booking: Booking }) {
         <Text style={s.name}>{booking.customerName || 'Unnamed booking'}</Text>
         {booking.event ? <Text style={s.sub}>{booking.event}</Text> : null}
         <Text style={s.sub}>{range}</Text>
+        {booking.address ? (
+          <Text style={s.sub} numberOfLines={1}>
+            <Ionicons name="location-outline" size={12} /> {booking.address}
+          </Text>
+        ) : null}
         {booking.phone ? (
           <Text style={s.sub}>
             <Ionicons name="call-outline" size={12} /> {booking.phone}

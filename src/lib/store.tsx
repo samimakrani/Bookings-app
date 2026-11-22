@@ -1,14 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AppData, Bill, Booking, Settings, Transaction } from './types';
+import { AppData, Booking, Settings, Transaction } from './types';
 
 const STORAGE_KEY = 'bookings-app-data-v1';
 
 const EMPTY: AppData = {
   bookings: [],
   transactions: [],
-  bills: [],
   settings: { businessName: 'My Bookings', currency: '₹' },
 };
 
@@ -18,8 +17,6 @@ type Store = AppData & {
   deleteBooking: (id: string) => void;
   saveTransaction: (t: Transaction) => void;
   deleteTransaction: (id: string) => void;
-  saveBill: (b: Bill) => void;
-  deleteBill: (id: string) => void;
   updateSettings: (s: Partial<Settings>) => void;
   replaceAll: (d: AppData) => void;
 };
@@ -45,9 +42,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<AppData>;
           setData({
-            bookings: parsed.bookings ?? [],
+            bookings: (parsed.bookings ?? []).map((b) => ({ ...b, address: b.address ?? '' })),
             transactions: parsed.transactions ?? [],
-            bills: parsed.bills ?? [],
             settings: { ...EMPTY.settings, ...parsed.settings },
           });
         }
@@ -85,16 +81,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (id: string) => setData((d) => ({ ...d, transactions: d.transactions.filter((t) => t.id !== id) })),
     [],
   );
-  const saveBill = useCallback((b: Bill) => setData((d) => ({ ...d, bills: upsert(d.bills, b) })), []);
-  const deleteBill = useCallback(
-    (id: string) =>
-      setData((d) => ({
-        ...d,
-        bills: d.bills.filter((b) => b.id !== id),
-        transactions: d.transactions.filter((t) => t.billId !== id),
-      })),
-    [],
-  );
   const updateSettings = useCallback(
     (s: Partial<Settings>) => setData((d) => ({ ...d, settings: { ...d.settings, ...s } })),
     [],
@@ -109,12 +95,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteBooking,
       saveTransaction,
       deleteTransaction,
-      saveBill,
-      deleteBill,
       updateSettings,
       replaceAll,
     }),
-    [data, ready, saveBooking, deleteBooking, saveTransaction, deleteTransaction, saveBill, deleteBill, updateSettings, replaceAll],
+    [data, ready, saveBooking, deleteBooking, saveTransaction, deleteTransaction, updateSettings, replaceAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -40,7 +40,6 @@ export default function SettingsScreen() {
     const data: AppData = {
       bookings: store.bookings,
       transactions: store.transactions,
-      bills: store.bills,
       settings: store.settings,
     };
     await Share.share({ message: JSON.stringify(data), title: 'Bookings backup' });
@@ -51,7 +50,7 @@ export default function SettingsScreen() {
       const d = JSON.parse(importText) as AppData;
       if (!Array.isArray(d.bookings) || !Array.isArray(d.transactions)) throw new Error('Not a backup');
       if (!(await confirm('Replace all data?', 'Everything in the app will be replaced with this backup.', 'Replace'))) return;
-      store.replaceAll({ bookings: d.bookings, transactions: d.transactions, bills: d.bills ?? [], settings: { ...store.settings, ...d.settings } });
+      store.replaceAll({ bookings: d.bookings.map((b) => ({ ...b, address: b.address ?? '' })), transactions: d.transactions, settings: { ...store.settings, ...d.settings } });
       setImportText('');
       notify('Restored', 'Your backup has been loaded.');
     } catch {
@@ -75,8 +74,8 @@ export default function SettingsScreen() {
       <Card>
         <Title>Bill reader</Title>
         <Muted>
-          Handwritten bills are read by Claude, an AI model. Paste your Claude API key here to turn it on. The key is stored only on
-          this phone. Each bill costs a small amount on your Anthropic account. Without a key you can still save bills by typing them.
+          Handwritten booking bills are read by Claude, an AI model. Paste your Claude API key here to turn it on. The key is stored only on
+          this phone. Each bill costs a small amount on your Anthropic account. Without a key you can still attach the bill photo and type the details.
         </Muted>
         {savedKey ? (
           <>
@@ -103,7 +102,7 @@ export default function SettingsScreen() {
       </Card>
 
       <Muted style={{ textAlign: 'center' }}>
-        {store.bookings.length} bookings · {store.transactions.length} money entries · {store.bills.length} bills
+        {store.bookings.length} bookings · {store.transactions.length} money entries
       </Muted>
     </Screen>
   );

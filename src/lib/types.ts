@@ -8,11 +8,15 @@ export type Booking = {
   endDate: string;
   customerName: string;
   phone: string;
+  address: string;
+  /** Optional note on the function, e.g. Wedding, Reception */
   event: string;
   status: BookingStatus;
   /** Agreed total price */
   totalAmount: number;
   notes: string;
+  /** Photo of the handwritten booking bill */
+  billImageUri?: string;
   createdAt: string;
 };
 
@@ -28,23 +32,6 @@ export type Transaction = {
   note: string;
   /** Payment received against a booking */
   bookingId?: string;
-  /** Expense created from a scanned bill */
-  billId?: string;
-};
-
-export type BillItem = { description: string; quantity: number | null; amount: number | null };
-
-export type Bill = {
-  id: string;
-  imageUri: string;
-  vendor: string;
-  billNumber: string;
-  /** YYYY-MM-DD */
-  date: string;
-  items: BillItem[];
-  total: number;
-  notes: string;
-  createdAt: string;
 };
 
 export type Settings = {
@@ -55,19 +42,19 @@ export type Settings = {
 export type AppData = {
   bookings: Booking[];
   transactions: Transaction[];
-  bills: Bill[];
   settings: Settings;
 };
 
-export const INCOME_CATEGORIES = ['Booking payment', 'Other income'];
+export const INCOME_CATEGORIES = ['Advance', 'Booking payment', 'Other income'];
 export const EXPENSE_CATEGORIES = [
-  'Supplies',
-  'Food & catering',
+  'Catering',
   'Decoration',
-  'Electricity',
+  'Tent & furniture',
+  'Lighting & sound',
   'Staff wages',
+  'Electricity & generator',
+  'Cleaning',
   'Rent',
   'Maintenance',
-  'Transport',
   'Other',
 ];

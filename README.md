@@ -1,6 +1,6 @@
-# Bookings – booking, bills & money manager
+# Bookings – wedding booking, bills & money manager
 
-A mobile app (Android & iPhone, built with Expo / React Native) for a small business that takes bookings.
+A mobile app (Android & iPhone, built with Expo / React Native) for a wedding / event booking business.
 
 ## Features
 
@@ -10,12 +10,14 @@ A mobile app (Android & iPhone, built with Expo / React Native) for a small busi
 - Book a date in one tap. Bookings can cover several days, and the app warns you about double bookings.
 - Lists upcoming bookings.
 
-**Bill reader**
-- Take a photo of a handwritten bill (or pick one from the gallery).
-- The handwriting is read by Claude (an AI model), which fills in the shop name, date, items and total.
-- You check and correct the details, then save. The bill is stored with its photo and added to Money as an expense.
-- Warns you when the item amounts don't add up to the total.
-- Without an API key you can still type bills in by hand.
+**Bill reader (handwritten booking bills)**
+- Take a photo of the customer's handwritten booking bill (or pick it from the gallery).
+- The app reads **customer name, address, phone, bill amount, advance and remaining payment** and fills in a new booking.
+- Pick the booking date on the calendar (filled in automatically if a date is written on the bill), check, and save.
+- The bill photo stays attached to the booking. The advance is recorded in Money and the remaining amount shows as pending.
+- Warns you if advance + remaining doesn't match the bill amount.
+- The handwriting is read by Claude (an AI model). Without an API key you can still attach the photo and type the details.
+- Search saved bills by name, phone or address.
 
 **Money**
 - Money in, money out and profit for each month.
@@ -54,12 +56,10 @@ See https://docs.expo.dev/build/setup/.
 
 ```
 src/app/(tabs)/index.tsx      Calendar
-src/app/(tabs)/bills.tsx      Bill list + scan buttons
+src/app/(tabs)/bills.tsx      Scan a bill + saved bills
 src/app/(tabs)/money.tsx      Money summary
 src/app/(tabs)/settings.tsx   Settings
-src/app/booking/[id].tsx      Add / edit booking, record payments
-src/app/bill/scan.tsx         Read & review a bill
-src/app/bill/[id].tsx         View / edit a saved bill
+src/app/booking/[id].tsx      Add / edit booking, scan bill, record payments
 src/app/transaction/[id].tsx  Add / edit money entry
 src/lib/billReader.ts         Claude API call for reading bills
 src/lib/store.tsx             Data storage (on-device)

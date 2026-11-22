@@ -1,33 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, Card, Empty, Muted, Row, Screen, Title } from '@/components/ui';
-import { notify } from '@/lib/confirm';
 import { shortDate } from '@/lib/date';
 import { money } from '@/lib/format';
-import { useStore } from '@/lib/store';
+import { pickBillPhoto } from '@/lib/pickPhoto';
+import { paidFor, useStore } from '@/lib/store';
 import { C, R } from '@/lib/theme';
 
 export default function BillsScreen() {
-  const { bills, settings } = useStore();
-  const sorted = [...bills].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  const total = bills.reduce((s, b) => s + b.total, 0);
+  const { bookings, transactions, settings } = useStore();
+  const [q, setQ] = useState('');
+  const query = q.trim().toLowerCase();
+  const withBills = bookings
+    .filter((b) => b.billImageUri)
+    .filter((b) => !query || `${b.customerName} ${b.phone} ${b.address}`.toLowerCase().includes(query))
+    .sort((a, b) => b.date.localeCompare(a.date));
 
-  const pick = async (source: 'camera' | 'library') => {
-    let result: ImagePicker.ImagePickerResult;
-    if (source === 'camera' && Platform.OS !== 'web') {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return notify('Camera blocked', 'Allow camera access in your phone settings to scan bills.');
-      result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
-    } else {
-      result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
-    }
-    if (result.canceled || !result.assets?.[0]) return;
-    const a = result.assets[0];
-    router.push({ pathname: '/bill/scan', params: { uri: a.uri, width: String(a.width) } });
+  const scan = async (source: 'camera' | 'library') => {
+    const p = await pickBillPhoto(source);
+    if (p) router.push({ pathname: '/booking/[id]', params: { id: 'new', photoUri: p.uri, photoWidth: String(p.width) } });
   };
 
   return (
@@ -36,46 +31,65 @@ export default function BillsScreen() {
         <Row>
           <Ionicons name="scan" size={28} color={C.primary} />
           <View style={{ flex: 1 }}>
-            <Title>Bill reader</Title>
-            <Muted>Take a photo of a handwritten bill. The app reads the items and total, you check them, and it's saved as an expense.</Muted>
+            <Title>Scan a booking bill</Title>
+            <Muted>
+              Take a photo of the handwritten bill. Name, phone, address, bill amount, advance and remaining are read for you. Then
+              pick the date and save.
+            </Muted>
           </View>
         </Row>
-        <Button icon="camera" title="Scan bill with camera" onPress={() => pick('camera')} />
-        <Button icon="images-outline" variant="ghost" title="Choose photo from gallery" onPress={() => pick('library')} />
+        <Button icon="camera" title="Scan bill with camera" onPress={() => scan('camera')} />
+        <Button icon="images-outline" variant="ghost" title="Choose photo from gallery" onPress={() => scan('library')} />
       </Card>
 
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Title>Saved bills ({bills.length})</Title>
-        <Text style={s.total}>{money(total, settings.currency)}</Text>
-      </Row>
+      <Title>Saved bills ({bookings.filter((b) => b.billImageUri).length})</Title>
+      <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search name, phone or address" placeholderTextColor="#A0A4AB" />
 
-      {sorted.length === 0 ? (
-        <Empty icon="receipt-outline" text="No bills yet. Scan your first bill above." />
+      {withBills.length === 0 ? (
+        <Empty icon="receipt-outline" text={query ? 'No bill matches your search.' : 'No bills yet. Scan your first bill above.'} />
       ) : (
-        sorted.map((b) => (
-          <Pressable
-            key={b.id}
-            onPress={() => router.push({ pathname: '/bill/[id]', params: { id: b.id } })}
-            style={({ pressed }) => [s.row, pressed && { opacity: 0.8 }]}>
-            <Image source={{ uri: b.imageUri }} style={s.thumb} contentFit="cover" />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={s.vendor} numberOfLines={1}>
-                {b.vendor || 'Unknown shop'}
-              </Text>
-              <Muted>
-                {shortDate(b.date)} · {b.items.length} item{b.items.length === 1 ? '' : 's'}
-              </Muted>
-            </View>
-            <Text style={s.amount}>{money(b.total, settings.currency)}</Text>
-          </Pressable>
-        ))
+        withBills.map((b) => {
+          const due = Math.max(b.totalAmount - paidFor(transactions, b.id), 0);
+          return (
+            <Pressable
+              key={b.id}
+              onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })}
+              style={({ pressed }) => [s.row, pressed && { opacity: 0.8 }]}>
+              <Image source={{ uri: b.billImageUri }} style={s.thumb} contentFit="cover" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.name} numberOfLines={1}>
+                  {b.customerName}
+                </Text>
+                <Muted>
+                  {shortDate(b.date)}
+                  {b.phone ? ` · ${b.phone}` : ''}
+                </Muted>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={s.amount}>{money(b.totalAmount, settings.currency)}</Text>
+                <Text style={[s.due, { color: due > 0 ? C.booked : C.free }]}>
+                  {due > 0 ? `Due ${money(due, settings.currency)}` : 'Paid'}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })
       )}
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  total: { fontSize: 16, fontWeight: '700', color: C.expense },
+  search: {
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: R.md,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 16,
+    color: C.text,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -87,6 +101,7 @@ const s = StyleSheet.create({
     borderColor: C.border,
   },
   thumb: { width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.bg },
-  vendor: { fontSize: 16, fontWeight: '700', color: C.text },
-  amount: { fontSize: 16, fontWeight: '700', color: C.expense },
+  name: { fontSize: 16, fontWeight: '700', color: C.text },
+  amount: { fontSize: 16, fontWeight: '700', color: C.text },
+  due: { fontSize: 13, fontWeight: '700' },
 });

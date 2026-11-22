@@ -46,7 +46,6 @@ export default function TransactionScreen() {
       date,
       note: note.trim(),
       bookingId: type === 'income' ? bookingId : undefined,
-      billId: existing?.billId,
     });
     router.back();
   };
@@ -85,14 +84,6 @@ export default function TransactionScreen() {
         <Chips options={cats} value={category} onChange={setCategory} />
         <Field label="Note" value={note} onChangeText={setNote} placeholder="What was it for?" />
       </Card>
-      {existing?.billId && (
-        <Button
-          variant="secondary"
-          icon="receipt-outline"
-          title="View bill photo"
-          onPress={() => router.push({ pathname: '/bill/[id]', params: { id: existing.billId! } })}
-        />
-      )}
       {error ? <Text style={{ color: C.booked, fontWeight: '600' }}>{error}</Text> : null}
       <Button title="Save" icon="checkmark" onPress={save} />
       {existing && <Button title="Delete entry" icon="trash-outline" variant="danger" onPress={remove} />}

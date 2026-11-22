@@ -115,7 +115,7 @@ export default function MoneyScreen() {
               onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: x.id } })}
               style={({ pressed }) => [s.tx, pressed && { opacity: 0.7 }]}>
               <Ionicons
-                name={x.billId ? 'receipt-outline' : x.type === 'income' ? 'arrow-down-circle' : 'arrow-up-circle'}
+                name={x.type === 'income' ? 'arrow-down-circle' : 'arrow-up-circle'}
                 size={26}
                 color={x.type === 'income' ? C.income : C.expense}
               />

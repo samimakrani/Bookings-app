@@ -2,32 +2,27 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod/v4';
 
-import { EXPENSE_CATEGORIES } from './types';
-
 const BillSchema = z.object({
-  vendor: z.string().describe('Shop / supplier name written on the bill, or empty string if unreadable'),
-  bill_number: z.string().describe('Bill / invoice number, or empty string'),
-  date: z.string().describe('Bill date as YYYY-MM-DD, or empty string if not written'),
-  items: z.array(
-    z.object({
-      description: z.string(),
-      quantity: z.number().nullable(),
-      amount: z.number().nullable().describe('Line total for this item'),
-    }),
-  ),
-  total: z.number().describe('Grand total payable. If not written, the sum of item amounts.'),
-  category: z.enum(EXPENSE_CATEGORIES as [string, ...string[]]),
-  notes: z.string().describe('Anything unclear or hard to read that the user should double-check; empty if none'),
+  customer_name: z.string().describe('Customer name written on the bill, or empty string'),
+  phone: z.string().describe('Phone / mobile number exactly as written (digits only, no spaces), or empty string'),
+  address: z.string().describe('Customer address as written, or empty string'),
+  bill_amount: z.number().nullable().describe('Total bill amount, or null if not written'),
+  advance: z.number().nullable().describe('Advance paid, or null if not written'),
+  remaining: z.number().nullable().describe('Remaining / balance amount, or null if not written'),
+  event_date: z.string().describe('Booking / function date as YYYY-MM-DD only if a date is written on the bill, else empty string'),
+  unclear: z.string().describe('Anything hard to read that the user should double-check; empty if none'),
 });
 
 export type ReadBill = z.infer<typeof BillSchema>;
 
-const PROMPT = `This is a photo of a bill or receipt, usually handwritten, for a small business that takes bookings (e.g. a hall, venue or guest house).
-Read it carefully and extract the details.
-- Handwriting may be messy: use the context (item names, quantities, totals) to resolve unclear digits.
-- Amounts are plain numbers without currency symbols or thousands separators.
-- If the written total disagrees with the sum of items, keep the written total and mention the difference in notes.
-- Pick the expense category that fits best.`;
+const PROMPT = `This is a photo of a handwritten booking bill from a wedding / event booking business.
+The bill normally has: customer name, address, phone number, bill amount, advance payment and remaining payment.
+Read it carefully and extract those details.
+- Handwriting may be messy. Use the other numbers to resolve unclear digits: normally bill amount = advance + remaining.
+- Amounts are plain numbers without currency symbols or commas.
+- Do not guess anything that is not written; leave it empty or null.
+- If something is hard to read, or the amounts do not add up, say so in "unclear".
+- Indian dates are usually written day/month/year.`;
 
 export class BillReadError extends Error {}
 
