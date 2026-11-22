@@ -3,6 +3,7 @@ import { Linking, Share, Text } from 'react-native';
 
 import { Button, Card, Chips, Field, Muted, Row, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { readerFor } from '@/lib/billReader';
 import { confirm, notify } from '@/lib/confirm';
 import { prettyDate, toKey } from '@/lib/date';
 import { getApiKey, setApiKey } from '@/lib/secrets';
@@ -18,6 +19,7 @@ export default function SettingsScreen() {
   const [name, setName] = useState(store.settings.businessName);
   const [key, setKey] = useState('');
   const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [keyError, setKeyError] = useState('');
 
   useEffect(() => {
     getApiKey().then(setSavedKey);
@@ -27,6 +29,7 @@ export default function SettingsScreen() {
   const saveKey = async () => {
     const k = key.trim();
     if (!k) return;
+    if (!readerFor(k)) return setKeyError('That does not look like a Gemini key (AIza…) or a Claude key (sk-ant-…).');
     await setApiKey(k);
     setSavedKey(k);
     setKey('');
@@ -96,20 +99,31 @@ export default function SettingsScreen() {
       <Card>
         <Title>Bill reader</Title>
         <Muted>
-          Handwritten booking bills are read by Claude, an AI model. Paste your Claude API key here to turn it on. The key is stored only on
-          this phone, so add it again on a new phone. Each bill costs a small amount on your Anthropic account. Without a key you can still attach the bill photo and type the details.
+          Bills are read by an AI model. Paste a free Gemini key from Google AI Studio (starts with AIza) or a paid Claude key
+          (starts with sk-ant-). The key is stored only on this phone, so add it again on a new phone. Without a key you can still
+          attach the bill photo and type the details.
         </Muted>
         {savedKey ? (
           <>
-            <Text style={{ color: C.free, fontWeight: '700' }}>✓ Key saved (…{savedKey.slice(-4)})</Text>
+            <Text style={{ color: C.free, fontWeight: '700' }}>
+              ✓ {readerFor(savedKey) === 'gemini' ? 'Gemini' : 'Claude'} key saved (…{savedKey.slice(-4)})
+            </Text>
+            {readerFor(savedKey) === 'gemini' && (
+              <Muted>
+                On Google's free tier, Google may use what you send (bill photos with customer names, phones and addresses) to
+                improve its products. Turn on billing in Google AI Studio if you don't want that.
+              </Muted>
+            )}
             <Button variant="danger" title="Remove key" onPress={removeKey} />
           </>
         ) : (
           <>
-            <Field label="Claude API key" value={key} onChangeText={setKey} placeholder="sk-ant-…" autoCapitalize="none" autoCorrect={false} secureTextEntry />
+            <Field label="Gemini or Claude API key" value={key} onChangeText={(v) => { setKey(v); setKeyError(''); }} placeholder="AIza… or sk-ant-…" autoCapitalize="none" autoCorrect={false} secureTextEntry />
+            {keyError ? <Text style={{ color: C.booked, fontWeight: '600' }}>{keyError}</Text> : null}
+            <Button title="Save key" onPress={saveKey} disabled={!key.trim()} />
             <Row>
-              <Button style={{ flex: 1 }} title="Save key" onPress={saveKey} disabled={!key.trim()} />
-              <Button style={{ flex: 1 }} variant="ghost" title="Get a key" onPress={() => Linking.openURL('https://platform.claude.com/settings/keys')} />
+              <Button style={{ flex: 1 }} variant="ghost" title="Free Gemini key" onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} />
+              <Button style={{ flex: 1 }} variant="ghost" title="Claude key" onPress={() => Linking.openURL('https://platform.claude.com/settings/keys')} />
             </Row>
           </>
         )}

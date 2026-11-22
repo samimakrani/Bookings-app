@@ -67,7 +67,7 @@ export default function BookingScreen() {
       setPhoto(p);
       const key = await getApiKey();
       if (!key) {
-        setMsg({ kind: 'warn', text: 'Bill photo attached. To fill the details automatically, add your Claude API key in Settings.' });
+        setMsg({ kind: 'warn', text: 'Bill photo attached. To fill the details automatically, add a free Gemini key in Settings.' });
         return;
       }
       const r = await readBill(key, p.base64);

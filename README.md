@@ -16,7 +16,7 @@ A mobile app (Android & iPhone, built with Expo / React Native) for a wedding / 
 - Pick the booking date on the calendar (filled in automatically if a date is written on the bill), check, and save.
 - The bill photo stays attached to the booking. The advance is recorded in Money and the remaining amount shows as pending.
 - Warns you if advance + remaining doesn't match the bill amount.
-- The handwriting is read by Claude (an AI model). Without an API key you can still attach the photo and type the details.
+- The handwriting is read by an AI model: **Google Gemini** (free key) or **Claude** (paid key). Without a key you can still attach the photo and type the details.
 - Search saved bills by name, phone or address.
 
 **Money**
@@ -57,8 +57,15 @@ The free plan includes 500 MB of database and 1 GB of file storage (thousands of
 
 ## Turn on the bill reader
 
-1. Create an API key at https://platform.claude.com/settings/keys. Usage is billed to your Anthropic account, roughly a few cents per bill.
-2. In the app, open **Settings → Bill reader**, paste the key and tap **Save key**. The key stays on that phone only, so add it again on each new phone.
+**Free option – Gemini**
+1. Go to https://aistudio.google.com/apikey, sign in with a Google account and click **Create API key**. The key starts with `AIza`.
+2. In the app, open **Settings → Bill reader**, paste the key and tap **Save key**.
+
+The free tier has daily limits, which are plenty for a few bills a day. If you hit the limit, the app says so and you can type that bill in yourself. On the free tier Google may use what you send (bill photos with customer names, phones and addresses) to improve its products. Turning on billing in AI Studio stops that.
+
+**Paid option – Claude**: create a key at https://platform.claude.com/settings/keys (starts with `sk-ant-`), roughly a few cents per bill. Paste it in the same place.
+
+The app recognises which kind of key you pasted. The key stays on that phone only, so add it again on each new phone.
 
 ## Build an installable app (APK / App Store)
 
@@ -76,7 +83,8 @@ src/app/(tabs)/money.tsx      Money summary
 src/app/(tabs)/settings.tsx   Settings
 src/app/booking/[id].tsx      Add / edit booking, scan bill, record payments
 src/app/transaction/[id].tsx  Add / edit money entry
-src/lib/billReader.ts         Claude API call for reading bills
+src/lib/billReader.ts         Bill reading (picks Gemini or Claude from the key)
+src/lib/geminiReader.ts       Gemini API call
 src/lib/store.tsx             Data on the phone + sync queue
 src/lib/sync.ts               Upload/download to Supabase
 src/lib/auth.tsx              Login

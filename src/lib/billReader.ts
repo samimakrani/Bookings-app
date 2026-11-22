@@ -14,8 +14,9 @@ const BillSchema = z.object({
 });
 
 export type ReadBill = z.infer<typeof BillSchema>;
+export { BillSchema };
 
-const PROMPT = `This is a photo of a handwritten booking bill from a wedding / event booking business.
+export const PROMPT = `This is a photo of a handwritten booking bill from a wedding / event booking business.
 The bill normally has: customer name, address, phone number, bill amount, advance payment and remaining payment.
 Read it carefully and extract those details.
 - Handwriting may be messy. Use the other numbers to resolve unclear digits: normally bill amount = advance + remaining.
@@ -26,7 +27,27 @@ Read it carefully and extract those details.
 
 export class BillReadError extends Error {}
 
+export type ReaderKind = 'gemini' | 'claude';
+
+/** Gemini keys from Google AI Studio start with "AIza"; Claude keys start with "sk-ant-". */
+export function readerFor(apiKey: string): ReaderKind | null {
+  const k = apiKey.trim();
+  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('sk-ant-')) return 'claude';
+  return null;
+}
+
 export async function readBill(apiKey: string, base64Jpeg: string): Promise<ReadBill> {
+  const kind = readerFor(apiKey);
+  if (kind === 'gemini') {
+    const { readBillGemini } = await import('./geminiReader');
+    return readBillGemini(apiKey.trim(), base64Jpeg);
+  }
+  if (kind === 'claude') return readBillClaude(apiKey.trim(), base64Jpeg);
+  throw new BillReadError('This API key is not recognised. Paste a Gemini key (starts with AIza) or a Claude key (starts with sk-ant-) in Settings.');
+}
+
+async function readBillClaude(apiKey: string, base64Jpeg: string): Promise<ReadBill> {
   const client = new Anthropic({
     apiKey,
     // The key belongs to the app's own user and stays on their device.
