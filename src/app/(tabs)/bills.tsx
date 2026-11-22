@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { BillImage } from '@/components/BillImage';
 import { Button, Card, Empty, Muted, Row, Screen, Title } from '@/components/ui';
 import { shortDate } from '@/lib/date';
 import { money } from '@/lib/format';
@@ -16,7 +16,7 @@ export default function BillsScreen() {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const withBills = bookings
-    .filter((b) => b.billImageUri)
+    .filter((b) => b.billPath)
     .filter((b) => !query || `${b.customerName} ${b.phone} ${b.address}`.toLowerCase().includes(query))
     .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -42,7 +42,7 @@ export default function BillsScreen() {
         <Button icon="images-outline" variant="ghost" title="Choose photo from gallery" onPress={() => scan('library')} />
       </Card>
 
-      <Title>Saved bills ({bookings.filter((b) => b.billImageUri).length})</Title>
+      <Title>Saved bills ({bookings.filter((b) => b.billPath).length})</Title>
       <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search name, phone or address" placeholderTextColor="#A0A4AB" />
 
       {withBills.length === 0 ? (
@@ -55,7 +55,7 @@ export default function BillsScreen() {
               key={b.id}
               onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })}
               style={({ pressed }) => [s.row, pressed && { opacity: 0.8 }]}>
-              <Image source={{ uri: b.billImageUri }} style={s.thumb} contentFit="cover" />
+              <BillImage path={b.billPath!} style={s.thumb} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={s.name} numberOfLines={1}>
                   {b.customerName}

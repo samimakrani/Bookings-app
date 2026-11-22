@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { ColorValue } from 'react-native';
 
+import { SyncBadge } from '@/components/SyncBadge';
 import { IconName } from '@/components/ui';
 import { useStore } from '@/lib/store';
 import { C } from '@/lib/theme';
@@ -20,6 +21,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: C.card },
         headerTitleStyle: { fontWeight: '700' },
         sceneStyle: { backgroundColor: C.bg },
+        headerRight: () => <SyncBadge />,
       }}>
       <Tabs.Screen name="index" options={{ title: 'Calendar', headerTitle: settings.businessName, tabBarIcon: icon('calendar') }} />
       <Tabs.Screen name="bills" options={{ title: 'Bills', tabBarIcon: icon('receipt') }} />

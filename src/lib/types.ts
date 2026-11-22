@@ -15,8 +15,8 @@ export type Booking = {
   /** Agreed total price */
   totalAmount: number;
   notes: string;
-  /** Photo of the handwritten booking bill */
-  billImageUri?: string;
+  /** Cloud storage path of the handwritten booking bill photo */
+  billPath?: string;
   createdAt: string;
 };
 

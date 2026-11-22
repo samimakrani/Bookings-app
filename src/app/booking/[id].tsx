@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { BillImage } from '@/components/BillImage';
 import { DateField } from '@/components/DateField';
 import { Button, Card, Chips, Field, Label, Muted, Row, Screen } from '@/components/ui';
 import { BillReadError, readBill } from '@/lib/billReader';
@@ -11,7 +12,7 @@ import { confirm } from '@/lib/confirm';
 import { isValidKey, prettyDate, shortDate, todayKey } from '@/lib/date';
 import { money, parseAmount } from '@/lib/format';
 import { newId } from '@/lib/id';
-import { deleteBillPhoto, persistBillPhoto, prepareBillPhoto } from '@/lib/images';
+import { prepareBillPhoto } from '@/lib/images';
 import { bookingMarks } from '@/lib/marks';
 import { pickBillPhoto } from '@/lib/pickPhoto';
 import { getApiKey } from '@/lib/secrets';
@@ -114,11 +115,11 @@ export default function BookingScreen() {
     if (!customerName.trim()) return setError('Please enter the customer name.');
     const end = endDate < date ? date : endDate;
     const id = existing?.id ?? newId();
-    let billImageUri = existing?.billImageUri;
+    let billPath = existing?.billPath;
     if (photo) {
       try {
-        if (billImageUri) deleteBillPhoto(billImageUri);
-        billImageUri = await persistBillPhoto(`${id}-${Date.now()}`, photo.uri, photo.base64);
+        if (billPath) store.removeBillPhoto(billPath);
+        billPath = await store.saveBillPhoto(id, photo.uri, photo.base64);
       } catch (e) {
         return setError(`Could not save the bill photo: ${String(e)}`);
       }
@@ -134,7 +135,7 @@ export default function BookingScreen() {
       status: status === 'Confirmed' ? 'confirmed' : 'tentative',
       totalAmount: totalNum,
       notes: notes.trim(),
-      billImageUri,
+      billPath,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     store.saveBooking(booking);
@@ -156,13 +157,12 @@ export default function BookingScreen() {
   const remove = async () => {
     if (!existing) return;
     if (await confirm('Delete booking?', `${existing.customerName} on ${prettyDate(existing.date)} will be removed. Payments stay in Money.`)) {
-      if (existing.billImageUri) deleteBillPhoto(existing.billImageUri);
       store.deleteBooking(existing.id);
       router.back();
     }
   };
 
-  const shownPhoto = photo?.uri ?? existing?.billImageUri;
+  const hasPhoto = !!(photo || existing?.billPath);
 
   return (
     <Screen>
@@ -170,8 +170,10 @@ export default function BookingScreen() {
 
       <Card>
         <Label>Booking bill</Label>
-        {shownPhoto ? (
-          <Image source={{ uri: shownPhoto }} style={s.photo} contentFit="contain" />
+        {photo ? (
+          <Image source={{ uri: photo.uri }} style={s.photo} contentFit="contain" />
+        ) : existing?.billPath ? (
+          <BillImage path={existing.billPath} style={s.photo} contentFit="contain" />
         ) : (
           <Muted>Scan the handwritten bill and the details below are filled in for you.</Muted>
         )}
@@ -188,7 +190,7 @@ export default function BookingScreen() {
           </View>
         )}
         <Row>
-          <Button style={{ flex: 1 }} variant="secondary" icon="camera" title={shownPhoto ? 'Rescan' : 'Scan bill'} onPress={() => pickAndScan('camera')} disabled={reading} />
+          <Button style={{ flex: 1 }} variant="secondary" icon="camera" title={hasPhoto ? 'Rescan' : 'Scan bill'} onPress={() => pickAndScan('camera')} disabled={reading} />
           <Button style={{ flex: 1 }} variant="ghost" icon="images-outline" title="Gallery" onPress={() => pickAndScan('library')} disabled={reading} />
         </Row>
       </Card>
