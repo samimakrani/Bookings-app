@@ -1,56 +1,66 @@
-# Welcome to your Expo app 👋
+# Bookings – booking, bills & money manager
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app (Android & iPhone, built with Expo / React Native) for a small business that takes bookings.
 
-## Get started
+## Features
 
-1. Install dependencies
+**Calendar (home tab)**
+- Month calendar where every day is coloured: **green = available**, **red = booked**, **orange = tentative**.
+- Tap any date to see a big **AVAILABLE / BOOKED** banner with the customer, phone, event and amount still due.
+- Book a date in one tap. Bookings can cover several days, and the app warns you about double bookings.
+- Lists upcoming bookings.
 
+**Bill reader**
+- Take a photo of a handwritten bill (or pick one from the gallery).
+- The handwriting is read by Claude (an AI model), which fills in the shop name, date, items and total.
+- You check and correct the details, then save. The bill is stored with its photo and added to Money as an expense.
+- Warns you when the item amounts don't add up to the total.
+- Without an API key you can still type bills in by hand.
+
+**Money**
+- Money in, money out and profit for each month.
+- Spending broken down by category.
+- **Pending from customers**: what every booking still owes. Advances and later payments are linked to their booking.
+- Add income and expenses by hand.
+
+**Settings**: business name, currency, Claude API key, and a backup you can export and restore.
+
+Everything is stored on the phone. Nothing leaves the device except bill photos, which are sent to the Claude API when they are read.
+
+## Run it on your phone
+
+1. Install **Node.js 20+** on your computer.
+2. Install **Expo Go** on your phone (Play Store / App Store).
+3. In this folder run:
    ```bash
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
+4. Scan the QR code with Expo Go (Android) or the Camera app (iPhone).
 
-In the output, you'll find options to open the app in a
+## Turn on the bill reader
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. Create an API key at https://platform.claude.com/settings/keys. Usage is billed to your Anthropic account, roughly a few cents per bill.
+2. In the app, open **Settings → Bill reader**, paste the key and tap **Save key**.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Build an installable app (APK / App Store)
 
 ```bash
-npm run reset-project
+npx eas-cli@latest build --platform android   # or ios
 ```
+See https://docs.expo.dev/build/setup/.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Project layout
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/app/(tabs)/index.tsx      Calendar
+src/app/(tabs)/bills.tsx      Bill list + scan buttons
+src/app/(tabs)/money.tsx      Money summary
+src/app/(tabs)/settings.tsx   Settings
+src/app/booking/[id].tsx      Add / edit booking, record payments
+src/app/bill/scan.tsx         Read & review a bill
+src/app/bill/[id].tsx         View / edit a saved bill
+src/app/transaction/[id].tsx  Add / edit money entry
+src/lib/billReader.ts         Claude API call for reading bills
+src/lib/store.tsx             Data storage (on-device)
+```

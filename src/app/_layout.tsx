@@ -1,18 +1,29 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { StoreProvider } from '@/lib/store';
+import { C } from '@/lib/theme';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <StoreProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: C.card },
+            headerTintColor: C.text,
+            headerTitleStyle: { fontWeight: '700' },
+            contentStyle: { backgroundColor: C.bg },
+          }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="booking/[id]" options={{ title: 'Booking', presentation: 'modal' }} />
+          <Stack.Screen name="transaction/[id]" options={{ title: 'Money entry', presentation: 'modal' }} />
+          <Stack.Screen name="bill/scan" options={{ title: 'Read a bill', presentation: 'modal' }} />
+          <Stack.Screen name="bill/[id]" options={{ title: 'Bill' }} />
+        </Stack>
+      </StoreProvider>
+    </SafeAreaProvider>
   );
 }
