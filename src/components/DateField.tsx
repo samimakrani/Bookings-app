@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import { DayMark, MonthCalendar } from '@/components/MonthCalendar';
 import { Label } from '@/components/ui';
 import { fromKey, prettyDate } from '@/lib/date';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 
 export function DateField({
   label,
@@ -18,6 +18,8 @@ export function DateField({
   onChange: (key: string) => void;
   marks?: Record<string, DayMark>;
 }) {
+  const C = useColors();
+  const s = useStyles();
   const [open, setOpen] = useState(false);
   const d = fromKey(value);
   const [ym, setYm] = useState({ y: d.getFullYear(), m: d.getMonth() });
@@ -56,7 +58,7 @@ export function DateField({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -69,6 +71,6 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   text: { fontSize: 16, color: C.text },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 16 },
+  backdrop: { flex: 1, backgroundColor: C.backdrop, justifyContent: 'center', padding: 16 },
   sheet: { backgroundColor: C.card, borderRadius: R.lg, padding: 16, width: '100%', maxWidth: 420, alignSelf: 'center' },
-});
+}));

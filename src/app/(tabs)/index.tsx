@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BookingCard } from '@/components/BookingCard';
 import { Legend, MonthCalendar } from '@/components/MonthCalendar';
@@ -9,9 +9,11 @@ import { Button, Card, Muted, Screen, Title } from '@/components/ui';
 import { fromKey, monthGrid, prettyDate, todayKey } from '@/lib/date';
 import { bookingMarks } from '@/lib/marks';
 import { bookingsOn, useStore } from '@/lib/store';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 
 export default function CalendarScreen() {
+  const C = useColors();
+  const s = useStyles();
   const { bookings } = useStore();
   const today = todayKey();
   const [selected, setSelected] = useState(today);
@@ -85,8 +87,8 @@ export default function CalendarScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   banner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.lg },
   bannerDate: { color: '#fff', fontSize: 15, fontWeight: '600', opacity: 0.95 },
   bannerStatus: { color: '#fff', fontSize: 24, fontWeight: '800', letterSpacing: 0.5 },
-});
+}));

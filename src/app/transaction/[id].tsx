@@ -9,12 +9,13 @@ import { todayKey } from '@/lib/date';
 import { parseAmount } from '@/lib/format';
 import { newId } from '@/lib/id';
 import { useStore } from '@/lib/store';
-import { C } from '@/lib/theme';
+import { useColors } from '@/lib/theme';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, TxType } from '@/lib/types';
 
 const TYPES = ['Income', 'Expense'] as const;
 
 export default function TransactionScreen() {
+  const C = useColors();
   const params = useLocalSearchParams<{ id: string; type?: TxType; bookingId?: string }>();
   const store = useStore();
   const existing = store.transactions.find((t) => t.id === params.id);

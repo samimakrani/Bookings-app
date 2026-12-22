@@ -5,13 +5,14 @@ import { ColorValue } from 'react-native';
 import { SyncBadge } from '@/components/SyncBadge';
 import { IconName } from '@/components/ui';
 import { useStore } from '@/lib/store';
-import { C } from '@/lib/theme';
+import { useColors } from '@/lib/theme';
 
 const icon =
   (name: IconName) =>
   ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
 
 export default function TabsLayout() {
+  const C = useColors();
   const { settings } = useStore();
   return (
     <Tabs

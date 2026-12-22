@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Button, Card, Empty, Muted, Row, Screen, Title } from '@/components/ui';
 import { fromKey, MONTHS, shortDate, todayKey } from '@/lib/date';
 import { money } from '@/lib/format';
 import { paidFor, useStore } from '@/lib/store';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 
 export default function MoneyScreen() {
+  const C = useColors();
+  const s = useStyles();
   const { transactions, bookings, settings } = useStore();
   const cur = settings.currency;
   const t = fromKey(todayKey());
@@ -144,6 +146,7 @@ export default function MoneyScreen() {
 }
 
 function Tile({ label, value, color }: { label: string; value: string; color: string }) {
+  const s = useStyles();
   return (
     <View style={s.tile}>
       <Text style={s.tileLabel}>{label}</Text>
@@ -154,7 +157,7 @@ function Tile({ label, value, color }: { label: string; value: string; color: st
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   nav: { padding: 8, borderRadius: 999, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   tiles: { flexDirection: 'row', gap: 12 },
   tile: { flex: 1, backgroundColor: C.card, borderRadius: R.lg, padding: 14, borderWidth: 1, borderColor: C.border, gap: 4 },
@@ -168,4 +171,4 @@ const s = StyleSheet.create({
   tx: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   txTitle: { fontSize: 15, fontWeight: '600', color: C.text },
   txSub: { fontSize: 13, color: C.muted, fontWeight: '400' },
-});
+}));

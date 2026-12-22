@@ -5,10 +5,11 @@ import { ActivityIndicator, StyleProp, View } from 'react-native';
 import { localBillUri } from '@/lib/images';
 import { useStore } from '@/lib/store';
 import { signedBillUrl } from '@/lib/sync';
-import { C } from '@/lib/theme';
+import { useColors } from '@/lib/theme';
 
 /** Shows a bill photo from the phone if it has a copy, otherwise from the cloud. */
 export function BillImage({ path, style, contentFit = 'cover' }: { path: string; style: StyleProp<ImageStyle>; contentFit?: 'cover' | 'contain' }) {
+  const C = useColors();
   const { pendingPhoto } = useStore();
   const local = localBillUri(path) ?? pendingPhoto(path);
   const [remote, setRemote] = useState<string | null>(null);

@@ -8,12 +8,17 @@ import { confirm, notify } from '@/lib/confirm';
 import { prettyDate, toKey } from '@/lib/date';
 import { getApiKey, setApiKey } from '@/lib/secrets';
 import { useStore } from '@/lib/store';
-import { C } from '@/lib/theme';
+import { ThemePref, useColors, useThemePref } from '@/lib/theme';
 import { AppData } from '@/lib/types';
+
+const THEME_LABEL: Record<ThemePref, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+const THEME_LABELS = ['Auto', 'Light', 'Dark'] as const;
 
 const CURRENCIES = ['₹', '$', '€', '£', 'AED ', 'SAR ', 'Rs '] as const;
 
 export default function SettingsScreen() {
+  const C = useColors();
+  const [themePref, setThemePref] = useThemePref();
   const store = useStore();
   const auth = useAuth();
   const [name, setName] = useState(store.settings.businessName);
@@ -72,7 +77,7 @@ export default function SettingsScreen() {
       <Card>
         <Title>Account</Title>
         <Muted>Signed in as {auth.session?.user.email}</Muted>
-        <Text style={{ color: store.sync.state === 'offline' ? '#8A5A00' : C.free, fontWeight: '600' }}>{syncText}</Text>
+        <Text style={{ color: store.sync.state === 'offline' ? C.warnText : C.free, fontWeight: '600' }}>{syncText}</Text>
         {last && (
           <Muted>
             Last synced {prettyDate(toKey(last))}, {last.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -83,6 +88,22 @@ export default function SettingsScreen() {
           <Button style={{ flex: 1 }} variant="secondary" icon="sync" title="Sync now" onPress={() => store.syncNow()} />
           <Button style={{ flex: 1 }} variant="danger" icon="log-out-outline" title="Sign out" onPress={signOut} />
         </Row>
+      </Card>
+
+      <Card>
+        <Title>Appearance</Title>
+        <Chips
+          options={THEME_LABELS}
+          value={THEME_LABEL[themePref]}
+          onChange={(label) => {
+            const p = (Object.keys(THEME_LABEL) as ThemePref[]).find((k) => THEME_LABEL[k] === label) ?? 'auto';
+            setThemePref(p);
+            store.updateSettings({ theme: p });
+          }}
+        />
+        <Muted>
+          {themePref === 'auto' ? 'Follows your phone: dark when the phone is in dark mode.' : `Always ${themePref}, whatever the phone is set to.`}
+        </Muted>
       </Card>
 
       <Card>

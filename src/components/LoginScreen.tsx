@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Button, Card, Field, Muted, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/supabase';
-import { C } from '@/lib/theme';
+import { createStyles, useColors } from '@/lib/theme';
 
 type Mode = 'signin' | 'signup' | 'reset';
 
 export function LoginScreen() {
+  const C = useColors();
+  const s = useStyles();
   const auth = useAuth();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
@@ -108,6 +110,7 @@ export function LoginScreen() {
 }
 
 function Header() {
+  const s = useStyles();
   return (
     <View style={s.header}>
       <View style={s.logo}>
@@ -120,6 +123,7 @@ function Header() {
 }
 
 function Link({ text, onPress }: { text: string; onPress: () => void }) {
+  const s = useStyles();
   return (
     <Pressable onPress={onPress} hitSlop={8}>
       <Text style={s.link}>{text}</Text>
@@ -127,7 +131,7 @@ function Link({ text, onPress }: { text: string; onPress: () => void }) {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   header: { alignItems: 'center', gap: 8, paddingTop: 40, paddingBottom: 12 },
   logo: { width: 68, height: 68, borderRadius: 20, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
   appName: { fontSize: 28, fontWeight: '800', color: C.text },
@@ -135,4 +139,4 @@ const s = StyleSheet.create({
   error: { color: C.booked, fontWeight: '600' },
   info: { color: C.free, fontWeight: '600' },
   link: { color: C.primary, fontSize: 15, fontWeight: '600' },
-});
+}));

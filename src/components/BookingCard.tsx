@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { prettyDate, shortDate } from '@/lib/date';
 import { money } from '@/lib/format';
 import { paidFor, useStore } from '@/lib/store';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 import { Booking } from '@/lib/types';
 
 export function BookingCard({ booking }: { booking: Booking }) {
+  const C = useColors();
+  const s = useStyles();
   const { transactions, settings } = useStore();
   const paid = paidFor(transactions, booking.id);
   const due = Math.max(booking.totalAmount - paid, 0);
@@ -47,7 +49,7 @@ export function BookingCard({ booking }: { booking: Booking }) {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   card: {
     flexDirection: 'row',
     gap: 10,
@@ -62,4 +64,4 @@ const s = StyleSheet.create({
   sub: { fontSize: 13, color: C.muted },
   badge: { color: '#fff', fontSize: 12, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
   money: { fontSize: 13, fontWeight: '700' },
-});
+}));

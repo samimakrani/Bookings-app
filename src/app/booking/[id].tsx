@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { BillImage } from '@/components/BillImage';
 import { DateField } from '@/components/DateField';
@@ -17,7 +17,7 @@ import { bookingMarks } from '@/lib/marks';
 import { pickBillPhoto } from '@/lib/pickPhoto';
 import { getApiKey } from '@/lib/secrets';
 import { clashes, paidFor, useStore } from '@/lib/store';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 import { Booking } from '@/lib/types';
 
 const STATUS = ['Confirmed', 'Tentative'] as const;
@@ -25,6 +25,8 @@ type Msg = { kind: 'ok' | 'warn'; text: string } | null;
 const num = (n: number | null) => (n === null || n === undefined ? '' : String(n));
 
 export default function BookingScreen() {
+  const C = useColors();
+  const s = useStyles();
   const params = useLocalSearchParams<{ id: string; date?: string; photoUri?: string; photoWidth?: string }>();
   const store = useStore();
   const existing = store.bookings.find((b) => b.id === params.id);
@@ -185,8 +187,8 @@ export default function BookingScreen() {
         )}
         {msg && (
           <View style={[s.msg, { backgroundColor: msg.kind === 'ok' ? C.freeSoft : C.tentativeSoft }]}>
-            <Ionicons name={msg.kind === 'ok' ? 'checkmark-circle' : 'alert-circle'} size={20} color={msg.kind === 'ok' ? C.free : '#8A5A00'} />
-            <Text style={{ flex: 1, color: msg.kind === 'ok' ? C.free : '#8A5A00' }}>{msg.text}</Text>
+            <Ionicons name={msg.kind === 'ok' ? 'checkmark-circle' : 'alert-circle'} size={20} color={msg.kind === 'ok' ? C.free : C.warnText} />
+            <Text style={{ flex: 1, color: msg.kind === 'ok' ? C.free : C.warnText }}>{msg.text}</Text>
           </View>
         )}
         <Row>
@@ -264,7 +266,7 @@ export default function BookingScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   photo: { width: '100%', height: 240, borderRadius: R.md, backgroundColor: '#111' },
   reading: { fontSize: 15, fontWeight: '600', color: C.text },
   msg: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: R.md, alignItems: 'center' },
@@ -275,4 +277,4 @@ const s = StyleSheet.create({
   remaining: { borderRadius: R.md, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   remainingLabel: { fontSize: 15, fontWeight: '600', color: C.text },
   remainingValue: { fontSize: 20, fontWeight: '800' },
-});
+}));

@@ -37,6 +37,8 @@ export type Transaction = {
 export type Settings = {
   businessName: string;
   currency: string;
+  /** Light, dark, or follow the phone */
+  theme?: 'auto' | 'light' | 'dark';
 };
 
 export type AppData = {

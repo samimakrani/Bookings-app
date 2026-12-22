@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { fromKey, monthGrid, MONTHS, todayKey, WEEKDAYS } from '@/lib/date';
-import { C } from '@/lib/theme';
+import { createStyles, useColors } from '@/lib/theme';
 
 export type DayMark = 'booked' | 'tentative';
 
@@ -19,6 +19,8 @@ type Props = {
 };
 
 export function MonthCalendar({ year, month, onChangeMonth, selected, onSelect, marks = {}, labels = {}, compact }: Props) {
+  const C = useColors();
+  const s = useStyles();
   const cells = monthGrid(year, month);
   const today = todayKey();
   const go = (delta: number) => {
@@ -84,6 +86,8 @@ export function MonthCalendar({ year, month, onChangeMonth, selected, onSelect, 
 }
 
 export function Legend() {
+  const C = useColors();
+  const s = useStyles();
   const item = (color: string, text: string, border?: string) => (
     <View style={s.legendItem}>
       <View style={[s.legendDot, { backgroundColor: color, borderColor: border ?? color }]} />
@@ -99,7 +103,7 @@ export function Legend() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   navBtn: { padding: 6, borderRadius: 999, backgroundColor: C.bg },
   monthTitle: { fontSize: 18, fontWeight: '700', color: C.text },
@@ -116,4 +120,4 @@ const s = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 14, height: 14, borderRadius: 4, borderWidth: 1.5 },
   legendText: { fontSize: 13, color: C.muted },
-});
+}));

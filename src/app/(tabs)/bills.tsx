@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { BillImage } from '@/components/BillImage';
 import { Button, Card, Empty, Muted, Row, Screen, Title } from '@/components/ui';
@@ -9,9 +9,11 @@ import { shortDate } from '@/lib/date';
 import { money } from '@/lib/format';
 import { pickBillPhoto } from '@/lib/pickPhoto';
 import { paidFor, useStore } from '@/lib/store';
-import { C, R } from '@/lib/theme';
+import { createStyles, R, useColors } from '@/lib/theme';
 
 export default function BillsScreen() {
+  const C = useColors();
+  const s = useStyles();
   const { bookings, transactions, settings } = useStore();
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
@@ -43,7 +45,7 @@ export default function BillsScreen() {
       </Card>
 
       <Title>Saved bills ({bookings.filter((b) => b.billPath).length})</Title>
-      <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search name, phone or address" placeholderTextColor="#A0A4AB" />
+      <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search name, phone or address" placeholderTextColor={C.placeholder} keyboardAppearance={C.scheme} />
 
       {withBills.length === 0 ? (
         <Empty icon="receipt-outline" text={query ? 'No bill matches your search.' : 'No bills yet. Scan your first bill above.'} />
@@ -79,7 +81,7 @@ export default function BillsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = createStyles((C) => ({
   search: {
     backgroundColor: C.card,
     borderWidth: 1,
@@ -104,4 +106,4 @@ const s = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '700', color: C.text },
   amount: { fontSize: 16, fontWeight: '700', color: C.text },
   due: { fontSize: 13, fontWeight: '700' },
-});
+}));
